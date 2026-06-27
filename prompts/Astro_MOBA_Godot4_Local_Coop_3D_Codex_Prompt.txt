@@ -1,0 +1,506 @@
+Astro Multiplayer Framework V1.2 — Godot 4 Local Co-op First, 3D Project
+
+You are building the multiplayer/local co-op framework for a Godot 4 game called Astro MOBA.
+
+Astro MOBA is a top-down 3D shooter designed for 1–3 players.
+
+The game uses 3D assets. Final game assets will be provided separately as .glb files.
+
+The primary target is local co-op on the same network, and direct-IP online play. This means the framework must work without any paid server hosting, dedicated backend, matchmaking service, cloud save system, account system, or external online dependency.
+
+The framework should still be architected cleanly so that Steam/Epic invites or WebRTC networking can be added later. However, the first implementation must be local only, and self-contained.
+
+This framework is not the game itself. It is the reusable player/session/lobby/match layer that all gameplay will use.
+
+
+Project Requirements
+
+- Godot 4.6+
+- GDScript only
+- 3D Godot project
+- Top-down 3D shooter context
+- Use Node3D-based scene assumptions where test/demo scenes are needed
+- Final 3D assets will be provided as .glb files
+- Placeholder 3D assets are allowed
+- Placeholder assets must be easy to replace with .glb files later
+- Do not hard-code asset-specific mesh hierarchies into framework logic
+- Keep framework managers asset-independent
+- No addons
+- No HTML/CSS/JavaScript
+- No browser code
+- No Three.js
+- No Vite
+- No Node.js
+- No external backend
+- No dedicated server requirement
+- No paid hosting requirement
+- Write idiomatic Godot code
+- Use signals for communication between systems
+- The framework must be scene-independent
+- The framework must support 1–3 players
+- The framework must work fully offline for local co-op
+
+
+Create
+
+res://scripts/framework/
+
+- framework_state.gd
+- network_manager.gd
+- lobby_manager.gd
+- match_manager.gd
+- player_info.gd
+- lobby_data.gd
+- local_player_manager.gd
+
+These are Autoload singletons. Update project.godot to register them.
+
+
+Core Design Goal
+
+The framework should treat local co-op as the default transport mode.
+
+Do not hard-code assumptions that prevent online multiplayer.
+
+3D Game Context and Asset Pipeline
+
+Astro MOBA is a 3D game.
+
+The game is a top-down 3D shooter for 1–3 local co-op players.
+
+The framework and any test scenes should assume a 3D gameplay environment using Godot 4 Node3D-based scenes.
+
+3D game assets will be provided separately.
+
+The project will use .glb files for 3D assets.
+
+Use basic placeholder assets only where needed for testing or demonstration. Placeholders may be simple Godot primitives such as CapsuleMesh, BoxMesh, SphereMesh, CylinderMesh, or simple placeholder scenes.
+
+Any placeholder assets must be implemented in a way that makes them easy to replace later with .glb files.
+
+Do not hard-code placeholder meshes directly into core gameplay or framework logic.
+
+Do not make framework managers depend on specific asset files.
+
+Use clean asset references, exported PackedScene variables, resource paths, or lightweight wrapper scenes so that placeholder models can be swapped for imported .glb scenes later.
+
+Recommended asset structure:
+
+res://assets/3d/
+- players/
+- enemies/
+- weapons/
+- projectiles/
+- environment/
+- pickups/
+- effects/
+- placeholders/
+
+Recommended scene wrapper structure:
+
+res://scenes/entities/
+- player/
+- enemy/
+- weapon/
+- projectile/
+- pickup/
+
+Each gameplay entity should have a stable Godot scene wrapper. The visual model inside that wrapper should be replaceable.
+
+For example:
+
+Player.tscn
+- CharacterBody3D
+  - CollisionShape3D
+  - PlayerVisualRoot
+    - PlaceholderPlayerModel or imported .glb instance
+  - CameraMount / AimRoot / WeaponMount as needed
+
+The gameplay scripts should reference stable nodes such as PlayerVisualRoot, WeaponMount, AimRoot, or CollisionShape3D, not the internal mesh nodes of a placeholder or .glb file.
+
+When .glb assets are later imported, they should be added under the appropriate visual root without requiring major script changes.
+
+Do not assume final art assets exist yet.
+
+Do not block implementation because final .glb files are missing.
+
+Use placeholders only as temporary visual stand-ins.
+
+All placeholder usage should be clearly named and easy to find.
+
+Avoid writing code that depends on the exact child hierarchy inside an imported .glb file, because that hierarchy may change when assets are updated.
+
+Animation support is needed later, so design the scene structure so AnimationPlayer or AnimationTree can be added under the visual model without rewriting framework code.
+
+The multiplayer/local co-op framework itself must remain asset-independent. Asset references belong in gameplay scenes, entity scenes, or test/demo scenes, not in NetworkManager, LobbyManager, MatchManager, LocalPlayerManager, or FrameworkState.
+
+
+Player Model
+
+The game supports 1–3 players.
+
+Each player stores:
+
+- player_id
+- player_name
+- ready
+- accepted
+- connected
+- is_host
+- is_local
+- local_input_index
+- controller_id
+- keyboard_assigned
+- active
+
+For local co-op:
+
+- Player 1 is the default host.
+- Player 1 can use keyboard/mouse or controller.
+- Players 2 and 3 should be able to join locally.
+- Players 2 and 3 may use controllers.
+- Input assignment should be handled separately from gameplay.
+- The framework should not contain shooter gameplay code.
+
+
+NetworkManager
+
+Responsible only for transport/session communication.
+
+Never contain game logic.
+
+Required functions:
+
+- host_session()
+- join_session()
+- disconnect()
+- send_rpc()
+- receive_rpc()
+- get_transport_mode()
+- set_transport_mode(mode)
+
+Initially implement a Local Simulation transport.
+
+The Local Simulation transport should:
+
+- Run entirely inside the local Godot process
+- Require no server
+- Require no internet connection
+- Simulate connection, disconnection, host, join, and message events
+- Allow the rest of the framework to behave as though players are connected through a transport layer
+- Be replaceable later with LAN, Steam, Epic, direct IP, or WebRTC transport
+
+NetworkManager should not know about Astro MOBA gameplay.
+
+
+LobbyManager
+
+Maintain:
+
+- host_id
+- players
+- pending_players
+- friend_code
+- match_running
+- match_started
+- lobby_open
+- max_players = 3
+- min_players = 1
+- local_coop_enabled = true
+
+Required functions:
+
+- host_lobby()
+- join_lobby(code)
+- join_local_player(input_index, controller_id)
+- remove_local_player(player_id)
+- leave_lobby()
+- return_to_main_menu()
+- set_ready(player_id, ready)
+- begin_game()
+- end_match()
+- accept_pending_player(player_id)
+- decline_pending_player(player_id)
+- is_everyone_ready()
+- is_local_player_host()
+- get_players()
+- get_pending_players()
+- get_active_player_count()
+- can_add_local_player()
+
+Local Co-op Lobby Rules
+
+- The lobby must support 1–3 total players.
+- Player 1 is the host by default.
+- Local players can be added from the lobby.
+- Local players can ready/unready independently.
+- The game can begin with 1, 2, or 3 players.
+- The match can only begin when all active players are ready.
+- The framework should prevent more than 3 players from joining.
+- The framework should handle players leaving before or during a match.
+
+
+Friend Code
+
+Keep the friend code system abstract.
+
+Generate a six-character code, for example AB72XF.
+
+The friend code system should be abstract so Steam/Epic invites, LAN discovery, direct IP, or WebRTC sessions can replace it later.
+
+
+Host Rules
+
+Only the host may:
+
+- Begin Game
+- Accept Pending Players
+- End Match
+
+Everyone may:
+
+- Ready
+- Return To Main Menu
+- Hide Lobby
+- Open Lobby Overlay
+
+For local co-op, Player 1 is usually the host.
+
+If Player 1 leaves, host migration should assign host to the connected active player with the lowest player_id.
+
+
+Pending Players
+
+Pending players are mainly for future online/LAN joining during gameplay.
+
+For the first local co-op implementation:
+
+- Local players added before the match should go directly into players.
+- Local players added during gameplay may be added to pending_players.
+- Pending players do not spawn until accepted by the host.
+- The framework should support the pending player flow even if the first implementation is local only.
+
+
+Host Migration
+
+If the host disconnects or is removed, migrate to the connected active player with the lowest player_id.
+
+Transfer:
+
+- host_id
+- friend_code
+- pending_players
+- match_state
+- lobby_state
+
+Continue the game seamlessly where possible.
+
+Destroy the lobby if no players remain.
+
+
+MatchManager
+
+Responsible for match lifecycle, scene transitions, pausing, lobby overlay state, and returning to menus.
+
+Never contain shooter gameplay.
+
+Required functions:
+
+- begin_match()
+- pause_match()
+- resume_match()
+- end_match()
+- return_to_main_menu()
+- open_lobby_overlay()
+- hide_lobby_overlay()
+- is_match_running()
+- is_match_paused()
+
+Match Rules
+
+Begin Game only when all active players are ready.
+
+When the match starts:
+
+- Close lobby overlay
+- Unpause simulation
+- Enable active player input
+- Spawn only active accepted players
+
+When the lobby overlay is open:
+
+- Pause simulation
+- Disable player input
+- Allow lobby management actions
+
+When the lobby overlay is hidden:
+
+- Resume simulation
+- Re-enable active player input
+
+
+LocalPlayerManager
+
+Responsible for local player slots and input assignment.
+
+Never contain game logic.
+
+Maintain:
+
+- local_players
+- max_local_players = 3
+- assigned_controllers
+- keyboard_player_id
+
+Required functions:
+
+- add_local_player()
+- remove_local_player(player_id)
+- assign_keyboard_to_player(player_id)
+- assign_controller_to_player(player_id, controller_id)
+- unassign_controller(controller_id)
+- get_local_players()
+- get_player_input_index(player_id)
+- get_player_controller_id(player_id)
+- is_controller_assigned(controller_id)
+- can_add_local_player()
+
+LocalPlayerManager should coordinate with LobbyManager through signals only.
+
+It should not directly access LobbyManager variables.
+
+
+Signals
+
+NetworkManager:
+
+- connected
+- disconnected
+- host_changed
+- transport_mode_changed
+- message_received
+
+LobbyManager:
+
+- lobby_created(code)
+- lobby_updated(lobby_data)
+- player_joined(player)
+- player_left(player)
+- local_player_joined(player)
+- local_player_removed(player)
+- pending_player_joined(player)
+- player_accepted(player)
+- ready_changed(player)
+- friend_code_changed(code)
+- host_changed(player)
+- returned_to_main_menu
+
+MatchManager:
+
+- match_started
+- match_paused
+- match_resumed
+- match_ended
+- lobby_overlay_opened
+- lobby_overlay_hidden
+
+LocalPlayerManager:
+
+- local_player_added(player)
+- local_player_removed(player)
+- input_assigned(player_id, input_index)
+- controller_assigned(player_id, controller_id)
+- controller_unassigned(controller_id)
+
+
+Architecture Rules
+
+Managers communicate only through signals.
+
+Managers must not directly access another manager’s variables.
+
+No gameplay code belongs in the framework.
+
+No weapon, enemy, projectile, health, damage, map, camera, ability, movement, collision, aiming, animation, model import, or asset-loading logic belongs in the framework managers.
+
+The framework must remain reusable and independent of Astro MOBA-specific scenes.
+
+The framework managers must remain asset-independent.
+
+Asset references belong in gameplay scenes, entity scenes, or test/demo scenes, not in NetworkManager, LobbyManager, MatchManager, LocalPlayerManager, or FrameworkState.
+
+
+Scene Independence
+
+The framework must not assume specific scene names.
+
+The framework may emit signals that scenes can listen to.
+
+Scene changes should be requested through MatchManager, not hard-coded inside gameplay.
+
+The framework should be usable from menus, test scenes, and future gameplay scenes.
+
+
+Transport Abstraction
+
+The first transport are LAN and Direct IP.
+
+The framework should be designed so these transport modes can be added later:
+
+- Steam
+- Epic
+- WebRTC
+
+Do not implement these future transports yet.
+
+Only create clear seams/interfaces so they can be added later.
+
+
+Important Distinction
+
+Signals are for internal Godot communication.
+
+Signals do not automatically create online multiplayer.
+
+Do not attempt to make every signal networked.
+
+Only NetworkManager should be responsible for transport-level messages.
+
+The framework should use signals locally and allow NetworkManager to translate selected framework events into transport messages in the future.
+
+
+Expected Output
+
+Create the framework files listed above.
+
+Register the Autoloads in project.godot.
+
+Provide clean, idiomatic Godot 4 GDScript.
+
+Include clear comments where future online transport could be added.
+
+Do not include placeholder gameplay systems.
+
+Do not include server code.
+
+Do not include backend code.
+
+Do not include browser code.
+
+Do not include JavaScript.
+
+Do not include Node.js.
+
+Do not require final .glb assets to exist yet.
+
+If placeholder 3D scenes are created for testing, keep them simple, clearly named, and replaceable.
+
+Behaviour Reference
+
+Use the attached Astro Multiplayer Framework v3.3.10 as the behavioural specification for lobby flow, host migration, pending joins, and match lifecycle.
+
+Reimplement those behaviours idiomatically in Godot 4 GDScript.
+
+Do not translate JavaScript line-for-line.
+
+Produce a native Godot architecture designed for a local or direct-IP online 1–3 player top-down 3D shooter using replaceable 3D asset wrappers and future .glb files.

@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://c3pefn2rwrtc1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c1w88"]
+size = Vector3(10, 0.2, 10)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_c1w88"]
+size = Vector2(10, 10)
+
+[node name="Node3D" type="Node3D" unique_id=223534145]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=898856687]
+transform = Transform3D(0.7071068, -0.5, 0.5, 0, 0.7071068, 0.7071068, -0.7071068, -0.5, 0.5, 1, 1, 1)
+projection = 1
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=622490924]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 1, 5)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1834705246]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1969911095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_c1w88")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=1797980844]
+mesh = SubResource("PlaneMesh_c1w88")
