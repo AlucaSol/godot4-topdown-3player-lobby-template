@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://wtjcfhwikwyo"]
+
+[ext_resource type="Script" uid="uid://gvnusoe2k0av" path="res://scripts/ui/main_menu.gd" id="1_yji35"]
+
+[node name="MainMenu" type="Control" unique_id=2056568698]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yji35")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=626775832]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 48
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 48
+
+[node name="PanelContainer" type="PanelContainer" parent="MarginContainer" unique_id=1898979074]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/PanelContainer" unique_id=125736110]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=233526172]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "Astro MOBA"
+horizontal_alignment = 1
+
+[node name="NewGameButton" type="Button" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=460667461]
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+text = "New Game"
+
+[node name="JoinRow" type="HBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=1045006897]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="JoinGameButton" type="Button" parent="MarginContainer/PanelContainer/VBoxContainer/JoinRow" unique_id=1863787629]
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+text = "Join Game"
+
+[node name="JoinCodeLineEdit" type="LineEdit" parent="MarginContainer/PanelContainer/VBoxContainer/JoinRow" unique_id=932971771]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Host address / IP"
+
+[node name="PortLineEdit" type="LineEdit" parent="MarginContainer/PanelContainer/VBoxContainer/JoinRow" unique_id=518814486]
+custom_minimum_size = Vector2(78, 44)
+layout_mode = 2
+text = "7777"
+placeholder_text = "Port"
+
+[node name="OptionsButton" type="Button" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=907022259]
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+text = "Options"
+
+[node name="ExtrasButton" type="Button" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=570801651]
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+text = "Extras"
+
+[node name="StatusLabel" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=906372399]
+custom_minimum_size = Vector2(320, 32)
+layout_mode = 2
+text = "Ready."
+horizontal_alignment = 1
+autowrap_mode = 3

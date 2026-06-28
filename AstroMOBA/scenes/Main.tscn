@@ -1,25 +1,53 @@
-[gd_scene format=3 uid="uid://c3pefn2rwrtc1"]
+[gd_scene load_steps=6 format=3 uid="uid://c3pefn2rwrtc1"]
+
+[ext_resource type="Script" path="res://scripts/test/test_player_spawner.gd" id="1_0g7nb"]
+[ext_resource type="Script" path="res://scripts/test/test_main_controller.gd" id="2_hjapl"]
+[ext_resource type="PackedScene" path="res://scenes/game_hud.tscn" id="3_gamehud"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_c1w88"]
-size = Vector3(10, 0.2, 10)
+size = Vector3(16, 0.2, 16)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_c1w88"]
-size = Vector2(10, 10)
+size = Vector2(16, 16)
 
-[node name="Node3D" type="Node3D" unique_id=223534145]
+[node name="Main" type="Node3D" unique_id=223534145]
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=898856687]
-transform = Transform3D(0.7071068, -0.5, 0.5, 0, 0.7071068, 0.7071068, -0.7071068, -0.5, 0.5, 1, 1, 1)
-projection = 1
+[node name="MainCamera" type="Camera3D" parent="." unique_id=898856687]
+transform = Transform3D(0.7071068, -0.5, 0.5, 0, 0.7071068, 0.7071068, -0.7071068, -0.5, 0.5, 8, 8, 8)
+current = true
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=622490924]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 1, 5)
+light_energy = 1.5
 
-[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1834705246]
+[node name="Ground" type="StaticBody3D" parent="." unique_id=1834705246]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1969911095]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground" unique_id=1969911095]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("BoxShape3D_c1w88")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=1797980844]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground" unique_id=1797980844]
 mesh = SubResource("PlaneMesh_c1w88")
+
+[node name="PlayerSpawnRoot" type="Node3D" parent="."]
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="SpawnPoint_East" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1, 4.5)
+
+[node name="SpawnPoint_North" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -6)
+
+[node name="SpawnPoint_West" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, 4.5)
+
+[node name="TestPlayerSpawner" type="Node" parent="."]
+script = ExtResource("1_0g7nb")
+spawn_root_path = NodePath("../PlayerSpawnRoot")
+spawn_points_root_path = NodePath("../SpawnPoints")
+
+[node name="TestMainController" type="Node" parent="."]
+script = ExtResource("2_hjapl")
+
+[node name="GameHUD" parent="." instance=ExtResource("3_gamehud")]

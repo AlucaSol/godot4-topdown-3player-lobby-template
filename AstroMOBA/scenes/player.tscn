@@ -1,0 +1,45 @@
+[gd_scene load_steps=6 format=3 uid="uid://gv3xieejfnkk"]
+
+[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_controller"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_u8vuu"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_3vyb7"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_facing"]
+albedo_color = Color(0.1, 0.8, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_facing"]
+material = SubResource("StandardMaterial3D_facing")
+size = Vector3(0.18, 0.18, 0.6)
+
+[node name="Player" type="CharacterBody3D" unique_id=2099984884]
+script = ExtResource("1_controller")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=8380360]
+shape = SubResource("CapsuleShape3D_u8vuu")
+
+[node name="PlayerVisualRoot" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PlayerVisualRoot" unique_id=93900017]
+mesh = SubResource("CapsuleMesh_3vyb7")
+
+[node name="FacingIndicator" type="MeshInstance3D" parent="PlayerVisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.48)
+mesh = SubResource("BoxMesh_facing")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 7)
+current = false
+
+[node name="AimRoot" type="Node3D" parent="."]
+
+[node name="WeaponMount" type="Marker3D" parent="AimRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.2, -0.3)

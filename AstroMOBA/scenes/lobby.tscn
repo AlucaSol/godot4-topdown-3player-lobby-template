@@ -1,0 +1,167 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/lobby.gd" id="1_lobby"]
+
+[node name="Lobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lobby")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 36
+
+[node name="MainContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TopRow" type="HBoxContainer" parent="MarginContainer/MainContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="DebugInfoPanel" type="PanelContainer" parent="MarginContainer/MainContainer/TopRow"]
+custom_minimum_size = Vector2(360, 180)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DebugInfoVBox" type="VBoxContainer" parent="MarginContainer/MainContainer/TopRow/DebugInfoPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/MainContainer/TopRow/DebugInfoPanel/DebugInfoVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Lobby"
+
+[node name="HostInfoLabel" type="Label" parent="MarginContainer/MainContainer/TopRow/DebugInfoPanel/DebugInfoVBox"]
+layout_mode = 2
+text = "Host address: ..."
+autowrap_mode = 3
+
+[node name="PortLabel" type="Label" parent="MarginContainer/MainContainer/TopRow/DebugInfoPanel/DebugInfoVBox"]
+layout_mode = 2
+text = "Port: 7777"
+
+[node name="FriendCodeLabel" type="Label" parent="MarginContainer/MainContainer/TopRow/DebugInfoPanel/DebugInfoVBox"]
+layout_mode = 2
+text = "Friend code: N/A"
+
+[node name="StatusLabel" type="Label" parent="MarginContainer/MainContainer/TopRow/DebugInfoPanel/DebugInfoVBox"]
+layout_mode = 2
+text = "Ready."
+autowrap_mode = 3
+
+[node name="ChatPanel" type="PanelContainer" parent="MarginContainer/MainContainer/TopRow"]
+custom_minimum_size = Vector2(380, 180)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ChatVBox" type="VBoxContainer" parent="MarginContainer/MainContainer/TopRow/ChatPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ChatTitleLabel" type="Label" parent="MarginContainer/MainContainer/TopRow/ChatPanel/ChatVBox"]
+layout_mode = 2
+text = "Lobby Chat"
+
+[node name="ChatScroll" type="ScrollContainer" parent="MarginContainer/MainContainer/TopRow/ChatPanel/ChatVBox"]
+custom_minimum_size = Vector2(360, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ChatHistory" type="RichTextLabel" parent="MarginContainer/MainContainer/TopRow/ChatPanel/ChatVBox/ChatScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+fit_content = true
+scroll_active = false
+
+[node name="ChatInputRow" type="HBoxContainer" parent="MarginContainer/MainContainer/TopRow/ChatPanel/ChatVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ChatInputLineEdit" type="LineEdit" parent="MarginContainer/MainContainer/TopRow/ChatPanel/ChatVBox/ChatInputRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Type message"
+max_length = 200
+
+[node name="SendButton" type="Button" parent="MarginContainer/MainContainer/TopRow/ChatPanel/ChatVBox/ChatInputRow"]
+custom_minimum_size = Vector2(84, 36)
+layout_mode = 2
+text = "Send"
+
+[node name="CenterPlayerTablePanel" type="PanelContainer" parent="MarginContainer/MainContainer"]
+custom_minimum_size = Vector2(760, 220)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PlayerTableVBox" type="VBoxContainer" parent="MarginContainer/MainContainer/CenterPlayerTablePanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PlayerTableTitle" type="Label" parent="MarginContainer/MainContainer/CenterPlayerTablePanel/PlayerTableVBox"]
+layout_mode = 2
+text = "Players"
+horizontal_alignment = 1
+
+[node name="PlayerTableHeader" type="GridContainer" parent="MarginContainer/MainContainer/CenterPlayerTablePanel/PlayerTableVBox"]
+layout_mode = 2
+columns = 4
+
+[node name="PlayerHeader" type="Label" parent="MarginContainer/MainContainer/CenterPlayerTablePanel/PlayerTableVBox/PlayerTableHeader"]
+custom_minimum_size = Vector2(180, 28)
+layout_mode = 2
+text = "Player"
+
+[node name="RoleHeader" type="Label" parent="MarginContainer/MainContainer/CenterPlayerTablePanel/PlayerTableVBox/PlayerTableHeader"]
+custom_minimum_size = Vector2(140, 28)
+layout_mode = 2
+text = "Role"
+
+[node name="ReadyHeader" type="Label" parent="MarginContainer/MainContainer/CenterPlayerTablePanel/PlayerTableVBox/PlayerTableHeader"]
+custom_minimum_size = Vector2(140, 28)
+layout_mode = 2
+text = "Ready"
+
+[node name="StatusHeader" type="Label" parent="MarginContainer/MainContainer/CenterPlayerTablePanel/PlayerTableVBox/PlayerTableHeader"]
+custom_minimum_size = Vector2(220, 28)
+layout_mode = 2
+text = "Status"
+
+[node name="PlayerTableRows" type="GridContainer" parent="MarginContainer/MainContainer/CenterPlayerTablePanel/PlayerTableVBox"]
+layout_mode = 2
+columns = 4
+
+[node name="BottomButtonRow" type="HBoxContainer" parent="MarginContainer/MainContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ReadyButton" type="Button" parent="MarginContainer/MainContainer/BottomButtonRow"]
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+text = "Ready"
+
+[node name="StartGameButton" type="Button" parent="MarginContainer/MainContainer/BottomButtonRow"]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+text = "Start Game"
+
+[node name="LeaveLobbyButton" type="Button" parent="MarginContainer/MainContainer/BottomButtonRow"]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+text = "Leave Lobby"
